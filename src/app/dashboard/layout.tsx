@@ -19,11 +19,13 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (status === "authenticated") {
-      axios.post("/api/notifications/generate").catch(() => {});
+      axios.post("/api/notifications/generate").catch(() => { });
+    } else if (status === "unauthenticated") {
+      router.replace("/login");
     }
-  }, [status]);
+  }, [status, router]);
 
-  if (status === "loading") {
+  if (status === "loading" || status === "unauthenticated") {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-[#f3f4f6]">
         <Loader2 className="w-10 h-10 animate-spin" style={{ color: "var(--primary-color)" }} />
@@ -31,15 +33,10 @@ export default function DashboardLayout({
     );
   }
 
-  if (status === "unauthenticated") {
-    router.push("/login");
-    return null;
-  }
-
   const primaryColor = (session?.user as any)?.primaryColor || "#2563eb";
 
   return (
-    <div 
+    <div
       className="flex min-h-screen bg-[#f3f4f6]"
       style={{ "--primary-color": primaryColor } as any}
     >
@@ -53,7 +50,7 @@ export default function DashboardLayout({
         {/* Topbar */}
         <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40">
           <div className="flex items-center gap-4">
-            <button 
+            <button
               onClick={() => setIsMobileMenuOpen(true)}
               className="md:hidden p-2 hover:bg-gray-50 rounded-lg"
             >
@@ -63,7 +60,7 @@ export default function DashboardLayout({
 
           <div className="flex items-center space-x-6">
             <NotificationDropdown />
-            
+
             <div className="h-10 w-[1px] bg-gray-100"></div>
 
             <div className="flex items-center space-x-3">
@@ -71,7 +68,7 @@ export default function DashboardLayout({
                 <p className="text-sm font-bold">{session?.user?.name}</p>
                 <p className="text-xs text-gray-400 capitalize">{session?.user?.role?.toLowerCase().replace("_", " ")}</p>
               </div>
-              <div 
+              <div
                 className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-bold shadow-lg shadow-gray-200"
                 style={{ backgroundColor: "var(--primary-color)" }}
               >
